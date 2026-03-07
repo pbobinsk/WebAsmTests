@@ -5,7 +5,10 @@
   "main": "index.js",
   "scripts": {
     "start": "http-server . -c-1 -o",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node tests",
+    "asbuild:debug": "asc assembly/index.ts --target debug",
+    "asbuild:release": "asc assembly/index.ts --target release",
+    "asbuild": "npm run asbuild:debug && npm run asbuild:release"
   },
   "repository": {
     "type": "git",
@@ -14,12 +17,19 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "bugs": {
     "url": "https://github.com/pbobinsk/WebAsmTests/issues"
   },
   "homepage": "https://github.com/pbobinsk/WebAsmTests#readme",
   "devDependencies": {
+    "assemblyscript": "^0.28.9",
     "http-server": "^14.1.1"
+  },
+  "exports": {
+    ".": {
+      "import": "./build/release.js",
+      "types": "./build/release.d.ts"
+    }
   }
 }
