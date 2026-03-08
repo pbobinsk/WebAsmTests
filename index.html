@@ -1,12 +1,40 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Noise & Harmonics Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
 </head>
 <body>
-    <h1>Audio Generator</h1>
-    <button id="startBtn">START / STOP</button>
-    <div id="status">Status: Silent</div>
-    <script src="app.js"></script> <!-- Ten plik będzie się zmieniał w gałęziach -->
+    <h2>Opcja 1: Renderowanie Software'owe (CPU)</h2>
+    <script>
+        function setup() {
+            // Tworzymy duże płótno, żeby zamęczyć procesor
+            createCanvas(800, 600);
+            pixelDensity(1); // Upraszcza tablicę pikseli
+        }
+
+        function draw() {
+            // 1. Pobierz tablicę pikseli [R, G, B, A, R, G, B, A...]
+            loadPixels();
+
+            // 2. Iterujemy przez całą tablicę (co 4 elementy, bo RGBA)
+            for (let i = 0; i < pixels.length; i += 4) {
+                // Losowa wartość od 0 do 255 (odcienie szarości)
+                let val = random(255); 
+                
+                pixels[i]     = val; // Red
+                pixels[i + 1] = val; // Green
+                pixels[i + 2] = val; // Blue
+                pixels[i + 3] = 255; // Alpha (brak przezroczystości)
+            }
+
+            // 3. Wypchnij zmodyfikowaną tablicę na ekran
+            updatePixels();
+
+            // 4. Wyświetl FPS, żeby zobaczyć jak cierpi sprzęt
+            fill(255, 0, 0);
+            textSize(32);
+            text("FPS: " + frameRate().toFixed(0), 10, 40);
+        }
+    </script>
 </body>
 </html>
