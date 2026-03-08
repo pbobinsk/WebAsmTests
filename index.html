@@ -1,12 +1,75 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Noise & Harmonics Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
 </head>
 <body>
-    <h1>Audio Generator</h1>
-    <button id="startBtn">START / STOP</button>
-    <div id="status">Status: Silent</div>
-    <script src="app.js"></script> <!-- Ten plik będzie się zmieniał w gałęziach -->
+    <h2>Opcja 2: Renderowanie Sprzętowe (GPU WebGL)</h2>
+    <script>
+        let myShader;
+
+        // --- 1. KOD SHADERA (Wykonuje się na Karcie Graficznej) ---
+        // Język GLSL nie ma funkcji Math.random(). 
+        // Generujemy "pseudo-szum" wyliczając skomplikowany wzór z koordynatów piksela (vTexCoord) i czasu.
+        const fragSource = `
+            precision mediump float;
+            varying vec2 vTexCoord;
+            uniform float u_time;
+
+            // Funkcja haszująca (klasyk w grafice komputerowej)
+            float rand(vec2 co){
+                return fract(sin(dot(co.xy ,vec2(12.9898,78.233))) * 43758.5453);
+            }
+
+            void main() {
+                // Mnożymy pozycję piksela przez czas, żeby szum "skakał" co klatkę
+                float noiseVal = rand(vTexCoord * u_time);
+                
+                // Rysujemy piksel: vec4(Red, Green, Blue, Alpha)
+                gl_FragColor = vec4(noiseVal, noiseVal, noiseVal, 1.0);
+            }
+        `;
+
+        // Standardowy "nudny" shader geometrii (niezbędny, żeby narysować płaski prostokąt)
+        const vertSource = `
+            attribute vec3 aPosition;
+            attribute vec2 aTexCoord;
+            varying vec2 vTexCoord;
+            void main() {
+                vTexCoord = aTexCoord;
+                vec4 positionVec4 = vec4(aPosition, 1.0);
+                positionVec4.xy = positionVec4.xy * 2.0 - 1.0;
+                gl_Position = positionVec4;
+            }
+        `;
+
+        // --- 2. KOD JAVASCRIPT (CPU zarządza GPU) ---
+        function setup() {
+            // Dodajemy parametr WEBGL!
+            createCanvas(800, 600, WEBGL);
+            
+            // Kompilujemy nasz shader z tekstów powyżej
+            myShader = createShader(vertSource, fragSource);
+        }
+
+        function draw() {
+            // Aktywuj nasz program na karcie graficznej
+            shader(myShader);
+
+            // Wyślij z CPU na GPU informację o upływającym czasie
+            // Zmieniamy to w milisekundy, żeby szum szybko migotał
+            myShader.setUniform('u_time', millis() / 10.0);
+
+            // Narysuj płaski prostokąt na cały ekran. 
+            // Wtedy GPU wypełni go naszym shaderem z szumem.
+            rect(0, 0, width, height);
+            
+            // Pokazujemy FPS (w WEBGL trzeba na chwilę zresetować shader, by narysować zwykły tekst)
+            resetShader();
+            fill(255, 0, 0);
+            textSize(32);
+            text("FPS: " + frameRate().toFixed(0), -width/2 + 10, -height/2 + 40);
+        }
+    </script>
 </body>
 </html>
